@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { policy } from "../../shared/policy.js";
+import { isKiosk } from "../kiosk.js";
+
+const idleMs = isKiosk ? policy.idleMs : policy.personalIdleMs;
 
 export const sessionRetryMessage =
   "เชื่อมต่อไม่ได้ ข้อมูลที่กรอกยังอยู่ กรุณาลองอีกครั้งก่อนหมดเวลาใช้งาน";
@@ -86,7 +89,7 @@ export default function useKioskSession({
     const visible = () => {
       if (
         document.visibilityState === "visible" &&
-        Date.now() - lastActivity.current >= policy.idleMs
+        Date.now() - lastActivity.current >= idleMs
       )
         expired();
     };
@@ -97,7 +100,7 @@ export default function useKioskSession({
       setBackPresses((count) => count + 1);
     };
     const timer = setInterval(() => {
-      const remaining = policy.idleMs - (Date.now() - lastActivity.current);
+      const remaining = idleMs - (Date.now() - lastActivity.current);
       setIdleRemaining(
         current.current.active && remaining <= policy.warningMs
           ? Math.max(0, Math.ceil(remaining / 1000))
@@ -143,7 +146,10 @@ export default function useKioskSession({
   useEffect(() => {
     if (!accountKey) return;
     const timer = setInterval(() => {
-      if (Date.now() - lastActivity.current < policy.heartbeatMs + 1000)
+      if (
+        Date.now() - lastActivity.current <
+        (isKiosk ? policy.heartbeatMs + 1000 : idleMs)
+      )
         renewSession();
     }, policy.heartbeatMs);
     return () => clearInterval(timer);

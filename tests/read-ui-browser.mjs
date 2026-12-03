@@ -54,6 +54,8 @@ try {
   });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // These tests cover the school kiosk's 90-second privacy timeout.
+  await page.addInitScript(() => localStorage.setItem("ting-khaya:kiosk", "1"));
   await page.clock.install();
   await page.goto(origin);
   const button = (name) =>

@@ -96,7 +96,19 @@ export function RewardArt({ reward, onOpen }) {
       ) : (
         <Icon size={68} strokeWidth={1.25} />
       )}
-      <span className="art-label">ECO COLLECTION</span>
+      <span
+        className={
+          reward.stock > 0 && reward.stock <= 3
+            ? "art-label low"
+            : reward.stock > 0
+              ? "art-label"
+              : "art-label out"
+        }
+      >
+        {reward.stock > 0
+          ? `เหลือ ${reward.stock} ชิ้น${reward.stock <= 3 ? " · ใกล้หมด" : ""}`
+          : "ของหมดแล้ว"}
+      </span>
       {images.length > 1 && (
         <>
           <button

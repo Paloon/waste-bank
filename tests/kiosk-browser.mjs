@@ -36,6 +36,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // These tests cover the school kiosk's 90-second privacy timeout.
+  await page.addInitScript(() => localStorage.setItem("ting-khaya:kiosk", "1"));
   await page.clock.install();
   await page.goto(origin);
   const button = (name) =>
@@ -171,9 +173,31 @@ try {
   );
   await home();
   assert.equal(await page.getByAltText("ภาพที่เลือก").count(), 0);
+  console.log("Testing own-phone mode (no ?kiosk=1)");
+  const own = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  own.on("pageerror", (error) => errors.push(error.message));
+  await own.clock.install();
+  await own.goto(origin);
+  const ownButton = (name) =>
+    own.getByRole("button", { name, exact: true }).first();
+  await ownButton("ส่งขยะ").click();
+  await own.getByLabel("เลขประจำตัวนักเรียน", { exact: true }).fill("65001");
+  await ownButton("ใช่ นี่คือบัญชีของฉัน").click();
+  await own.getByRole("heading", { name: "ก่อนถ่ายรูป" }).waitFor();
+  assert.equal(await own.locator(".privacy").count(), 0);
+  const ownCount = own.getByLabel("จำนวน (ขวด)", { exact: true });
+  await ownCount.fill("7");
+  await own.clock.fastForward(91_000);
+  await own.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  assert.equal(await ownCount.inputValue(), "7");
+  await own.clock.fastForward(10 * 60_000);
+  await ownButton("เริ่มส่งขยะ").waitFor();
+  await own.close();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: mobile validation/focus, Back, refresh, BFCache lifecycle and idle privacy",
+    "PASS: mobile validation/focus, Back, refresh, BFCache lifecycle, idle privacy and own-phone mode",
   );
 } finally {
   await browser?.close();

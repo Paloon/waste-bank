@@ -44,6 +44,7 @@ import { useAdminData } from "./hooks/useAdminData.js";
 import { useLeaderboard } from "./hooks/useLeaderboard.js";
 import { recyclingRates } from "../shared/recycling.js";
 import { policy } from "../shared/policy.js";
+import { isKiosk } from "./kiosk.js";
 
 const fmt = (n) => Number(n || 0).toLocaleString("th-TH");
 const date = (s) =>
@@ -535,7 +536,7 @@ function App() {
             <Recycle size={27} />
           </span>
           <span>
-            waste-<span className="brand-light">bank</span>
+            ting-<span className="brand-light">khaya</span>
             <small>SCHOOL RECYCLING CLUB</small>
           </span>
         </button>
@@ -809,10 +810,12 @@ function App() {
                     {pageTitles[page]}
                   </h1>
                 </div>
-                <span className="privacy">
-                  <ShieldCheck size={16} /> กลับหน้าหลักอัตโนมัติเมื่อไม่ใช้งาน
-                  90 วินาที
-                </span>
+                {isKiosk && (
+                  <span className="privacy">
+                    <ShieldCheck size={16} />{" "}
+                    กลับหน้าหลักอัตโนมัติเมื่อไม่ใช้งาน 90 วินาที
+                  </span>
+                )}
               </div>
             )}
             {page === "shop" && (
@@ -828,14 +831,6 @@ function App() {
                     <article className="reward-card" key={reward.id}>
                       <RewardArt reward={reward} onOpen={openRewardImage} />
                       <div className="reward-body">
-                        <div className="reward-stock">
-                          {reward.stock > 0
-                            ? `เหลือ ${reward.stock} ชิ้น`
-                            : "ของหมดแล้ว"}
-                          {reward.stock > 0 && reward.stock <= 3 && (
-                            <span>ใกล้หมด</span>
-                          )}
-                        </div>
                         <h2>{reward.name}</h2>
                         <p>{reward.description}</p>
                         <div className="reward-bottom">
@@ -1208,7 +1203,7 @@ function App() {
       </main>
       <footer>
         <span>
-          <Recycle size={17} /> WASTE-BANK{" "}
+          <Recycle size={17} /> TING-KHAYA{" "}
           <span className="footer-separator">/</span> ทำสิ่งเล็ก ๆ ให้โลกทุกวัน
         </span>
         <span>พัฒนาโดย ประกาศิต สุริยะ</span>

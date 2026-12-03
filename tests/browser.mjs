@@ -42,9 +42,11 @@ try {
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // These tests cover the school kiosk's 90-second privacy timeout.
+  await page.addInitScript(() => localStorage.setItem("ting-khaya:kiosk", "1"));
   await page.clock.install();
   await page.goto("http://127.0.0.1:3011");
-  assert.match(await page.title(), /waste-bank/);
+  assert.match(await page.title(), /Ting Khaya/);
   const byName = (name) =>
     page.getByRole("button", { name, exact: true }).first();
   const identify = async () => {

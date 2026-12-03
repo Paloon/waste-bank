@@ -637,26 +637,27 @@ footer > span {
   width: 100%;
   object-fit: cover;
 }
+/* Stock pill on the reward picture: readable over photos, amber when low. */
 .art-label {
   position: absolute;
-  bottom: 14px;
-  right: 18px;
-  font-size: 0.75rem;
-  letter-spacing: 2px;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #ffffffe0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--green);
+}
+.art-label.low {
+  background: #fdf0d5;
+  color: #9f681a;
+}
+.art-label.out {
   color: var(--muted);
 }
 .reward-body {
   padding: 22px;
-}
-.reward-stock {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.875rem;
-  color: var(--muted);
-  margin-bottom: 12px;
-}
-.reward-stock span {
-  color: #9f681a;
 }
 .reward-body h2 {
   margin: 0 0 8px;
@@ -2074,9 +2075,6 @@ td .text-button {
     font-size: 0.875rem;
     min-height: 50px;
   }
-  .reward-stock {
-    font-size: 0.875rem;
-  }
   .reward-bottom {
     flex-direction: column;
     align-items: stretch;
@@ -2089,8 +2087,10 @@ td .text-button {
     font-size: 0.875rem;
   }
   .art-label {
-    font-size: 0.875rem;
-    right: 10px;
+    font-size: 0.75rem;
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
   }
   .submit-layout {
     display: flex;
@@ -3313,10 +3313,6 @@ td .text-button {
 
 /* The submit tab is a call to action, but only the current page may look selected. */
 /* It stands out by its round icon and bold label, never by a box that reads as "selected". */
-header nav button.submit-nav {
-  color: var(--green);
-  font-weight: 700;
-}
 header nav button.submit-nav svg {
   box-sizing: content-box;
   padding: 4px;
@@ -4601,5 +4597,32 @@ p.small {
   .submission-status-filters button {
     flex: none;
     white-space: nowrap;
+  }
+}
+
+/* Phones: show the first coin rates and a button for the rest. */
+.rates-more {
+  display: none;
+}
+@media (max-width: 540px) {
+  .rates-collapsed .rate-extra {
+    display: none;
+  }
+  .rates-more {
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--green);
+    background: transparent;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+  }
+  .rates-more[aria-expanded="true"] svg {
+    transform: rotate(180deg);
   }
 }
