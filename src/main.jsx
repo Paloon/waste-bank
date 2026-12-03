@@ -831,14 +831,6 @@ function App() {
                     <article className="reward-card" key={reward.id}>
                       <RewardArt reward={reward} onOpen={openRewardImage} />
                       <div className="reward-body">
-                        <div className="reward-stock">
-                          {reward.stock > 0
-                            ? `เหลือ ${reward.stock} ชิ้น`
-                            : "ของหมดแล้ว"}
-                          {reward.stock > 0 && reward.stock <= 3 && (
-                            <span>ใกล้หมด</span>
-                          )}
-                        </div>
                         <h2>{reward.name}</h2>
                         <p>{reward.description}</p>
                         <div className="reward-bottom">
