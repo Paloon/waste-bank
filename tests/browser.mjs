@@ -44,7 +44,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.clock.install();
   await page.goto("http://127.0.0.1:3011");
-  assert.match(await page.title(), /waste-bank/);
+  assert.match(await page.title(), /Ting Khaya/);
   const byName = (name) =>
     page.getByRole("button", { name, exact: true }).first();
   const identify = async () => {

@@ -535,7 +535,7 @@ function App() {
             <Recycle size={27} />
           </span>
           <span>
-            waste-<span className="brand-light">bank</span>
+            ting-<span className="brand-light">khaya</span>
             <small>SCHOOL RECYCLING CLUB</small>
           </span>
         </button>
