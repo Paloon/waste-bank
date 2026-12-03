@@ -1208,7 +1208,7 @@ function App() {
       </main>
       <footer>
         <span>
-          <Recycle size={17} /> WASTE-BANK{" "}
+          <Recycle size={17} /> TING-KHAYA{" "}
           <span className="footer-separator">/</span> ทำสิ่งเล็ก ๆ ให้โลกทุกวัน
         </span>
         <span>พัฒนาโดย ประกาศิต สุริยะ</span>
