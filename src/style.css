@@ -4603,3 +4603,30 @@ p.small {
     white-space: nowrap;
   }
 }
+
+/* Phones: show the first coin rates and a button for the rest. */
+.rates-more {
+  display: none;
+}
+@media (max-width: 540px) {
+  .rates-collapsed .rate-extra {
+    display: none;
+  }
+  .rates-more {
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--green);
+    background: transparent;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+  }
+  .rates-more[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+}

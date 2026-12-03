@@ -44,6 +44,7 @@ import { useAdminData } from "./hooks/useAdminData.js";
 import { useLeaderboard } from "./hooks/useLeaderboard.js";
 import { recyclingRates } from "../shared/recycling.js";
 import { policy } from "../shared/policy.js";
+import { isKiosk } from "./kiosk.js";
 
 const fmt = (n) => Number(n || 0).toLocaleString("th-TH");
 const date = (s) =>
@@ -809,10 +810,12 @@ function App() {
                     {pageTitles[page]}
                   </h1>
                 </div>
-                <span className="privacy">
-                  <ShieldCheck size={16} /> กลับหน้าหลักอัตโนมัติเมื่อไม่ใช้งาน
-                  90 วินาที
-                </span>
+                {isKiosk && (
+                  <span className="privacy">
+                    <ShieldCheck size={16} />{" "}
+                    กลับหน้าหลักอัตโนมัติเมื่อไม่ใช้งาน 90 วินาที
+                  </span>
+                )}
               </div>
             )}
             {page === "shop" && (
