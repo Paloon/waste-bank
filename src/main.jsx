@@ -79,6 +79,61 @@ const LeaderboardPage = lazy(
 // Pages built from the overview data load the server's "dashboard" read.
 const serverTab = (tab) =>
   ["summary", "settings", "promotion"].includes(tab) ? "dashboard" : tab;
+// Gold score medal drawn inline so the shop card needs no image file.
+const ConductBadgeArt = () => (
+  <svg
+    className="conduct-art"
+    viewBox="0 0 200 170"
+    width="190"
+    height="160"
+    role="img"
+    aria-label="คะแนนความประพฤติ"
+  >
+    <defs>
+      <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#fff3b0" />
+        <stop offset="0.5" stopColor="#e3b72f" />
+        <stop offset="1" stopColor="#9a6c00" />
+      </linearGradient>
+    </defs>
+    <path d="M62 100 40 160l28-9 14 17 20-62z" fill="#8a6200" />
+    <path d="M138 96l22 64-28-9-14 17-20-62z" fill="#b8860b" />
+    <circle
+      cx="100"
+      cy="66"
+      r="58"
+      fill="url(#cg)"
+      stroke="#7a5800"
+      strokeWidth="4"
+    />
+    <circle
+      cx="100"
+      cy="66"
+      r="45"
+      fill="none"
+      stroke="#fff8dc"
+      strokeWidth="3"
+      strokeDasharray="3 5"
+    />
+    <path
+      d="m100 30 9.5 19.3 21.3 3.1-15.4 15 3.6 21.2L100 78.6 81 88.6l3.6-21.2-15.4-15 21.3-3.1z"
+      fill="#fff8dc"
+      stroke="#7a5800"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    />
+    <text
+      x="100"
+      y="106"
+      textAnchor="middle"
+      fontSize="17"
+      fontWeight="800"
+      fill="#4a3500"
+    >
+      คะแนน
+    </text>
+  </svg>
+);
 const pageLoading = (
   <div className="skeleton">
     <div />
@@ -835,25 +890,36 @@ function App() {
                   </span>
                   <small>แลกแล้วรับของกับเจ้าหน้าที่ที่จุดรับรางวัล</small>
                 </div>
-                <div className="conduct-card">
-                  <div>
-                    <b>
-                      <Award size={20} /> แลกคะแนนความประพฤติ
-                    </b>
-                    <small>
-                      {policy.conductCoinsPerPoint} Coins = 1 คะแนน ·
-                      แลกได้ครั้งละไม่เกิน {policy.conductMaxPoints} คะแนน ·
-                      ต้องให้ Admin อนุมัติ แล้วพิมพ์ใบรับรองไปยื่นกับครู
-                    </small>
-                  </div>
-                  <button
-                    className="btn primary"
-                    onClick={() => identify("conduct")}
-                  >
-                    แลกคะแนน <ArrowUpRight size={18} />
-                  </button>
-                </div>
                 <div className="rewards-grid">
+                  <article className="reward-card conduct-card">
+                    <div className="reward-art">
+                      <span className="art-label">
+                        พิเศษ · ต้องให้ Admin อนุมัติ
+                      </span>
+                      <ConductBadgeArt />
+                    </div>
+                    <div className="reward-body">
+                      <h2>แลกคะแนนความประพฤติ</h2>
+                      <p>
+                        {policy.conductCoinsPerPoint} Coins = 1 คะแนน
+                        แลกได้ครั้งละไม่เกิน {policy.conductMaxPoints} คะแนน
+                        พร้อมใบรับรองสำหรับพิมพ์
+                      </p>
+                      <div className="reward-bottom">
+                        <strong>
+                          <Coins size={21} />
+                          {policy.conductCoinsPerPoint}
+                          <small> / คะแนน</small>
+                        </strong>
+                        <button
+                          className="btn primary"
+                          onClick={() => identify("conduct")}
+                        >
+                          แลกคะแนน <ArrowUpRight size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
                   {data.rewards.map((reward) => (
                     <article className="reward-card" key={reward.id}>
                       <RewardArt reward={reward} onOpen={openRewardImage} />
