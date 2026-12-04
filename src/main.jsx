@@ -835,25 +835,36 @@ function App() {
                   </span>
                   <small>แลกแล้วรับของกับเจ้าหน้าที่ที่จุดรับรางวัล</small>
                 </div>
-                <div className="conduct-card">
-                  <div>
-                    <b>
-                      <Award size={20} /> แลกคะแนนความประพฤติ
-                    </b>
-                    <small>
-                      {policy.conductCoinsPerPoint} Coins = 1 คะแนน ·
-                      แลกได้ครั้งละไม่เกิน {policy.conductMaxPoints} คะแนน ·
-                      ต้องให้ Admin อนุมัติ แล้วพิมพ์ใบรับรองไปยื่นกับครู
-                    </small>
-                  </div>
-                  <button
-                    className="btn primary"
-                    onClick={() => identify("conduct")}
-                  >
-                    แลกคะแนน <ArrowUpRight size={18} />
-                  </button>
-                </div>
                 <div className="rewards-grid">
+                  <article className="reward-card conduct-card">
+                    <div className="reward-art">
+                      <span className="art-label">
+                        พิเศษ · ต้องให้ Admin อนุมัติ
+                      </span>
+                      <Award size={84} strokeWidth={1.6} />
+                    </div>
+                    <div className="reward-body">
+                      <h2>แลกคะแนนความประพฤติ</h2>
+                      <p>
+                        {policy.conductCoinsPerPoint} Coins = 1 คะแนน
+                        แลกได้ครั้งละไม่เกิน {policy.conductMaxPoints} คะแนน
+                        พร้อมใบรับรองสำหรับพิมพ์
+                      </p>
+                      <div className="reward-bottom">
+                        <strong>
+                          <Coins size={21} />
+                          {policy.conductCoinsPerPoint}
+                          <small> / คะแนน</small>
+                        </strong>
+                        <button
+                          className="btn primary"
+                          onClick={() => identify("conduct")}
+                        >
+                          แลกคะแนน <ArrowUpRight size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
                   {data.rewards.map((reward) => (
                     <article className="reward-card" key={reward.id}>
                       <RewardArt reward={reward} onOpen={openRewardImage} />
