@@ -4638,7 +4638,8 @@ p.small {
   color: #6b4e00;
 }
 .conduct-card .reward-art > svg {
-  filter: drop-shadow(4px 6px 0 #ffffff80);
+  transform: none;
+  filter: drop-shadow(0 8px 10px #6b4e0055);
 }
 .conduct-card .art-label {
   background: #fff8dc;
