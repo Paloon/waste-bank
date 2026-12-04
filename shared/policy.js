@@ -17,6 +17,9 @@ export const policy = Object.freeze({
   maxNumber: 60,
   maxGrade: 6,
   largeAdjustment: 1000,
+  // Conduct-score certificates: one point costs this many Coins; at most this many per request.
+  conductCoinsPerPoint: 20,
+  conductMaxPoints: 5,
   pageSize: 50,
   requestDays: 7,
 });

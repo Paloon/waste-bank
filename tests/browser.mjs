@@ -303,7 +303,7 @@ try {
       ),
   );
   await page.getByLabel("จำนวน (ขวด)", { exact: true }).fill("3");
-  await page.getByText("คาดว่าจะได้ 9 Coins", { exact: true }).waitFor();
+  await page.getByText("คาดว่าจะได้ 6 Coins", { exact: true }).waitFor();
   let lostSubmit = false;
   await page.route("**/api/action", async (route) => {
     if (!lostSubmit && route.request().postDataJSON()?.action === "submit") {
@@ -403,7 +403,7 @@ try {
     .getByRole("button", { name: "อนุมัติ", exact: true })
     .click();
   await expect(page.getByLabel("จำนวนที่ครูตรวจพบ")).toHaveValue("2");
-  await page.getByText("มอบให้ 6 Coins", { exact: true }).waitFor();
+  await page.getByText("มอบให้ 4 Coins", { exact: true }).waitFor();
   await byName("ยืนยันผลการตรวจ").click();
   await page.getByText("บันทึกผลตรวจแล้ว").waitFor();
   console.log("Testing rejection presets and student statuses");
@@ -437,7 +437,7 @@ try {
   await byName("อัปเดตสถานะ").click();
   await page.getByText(rejection, { exact: true }).waitFor();
   await page.getByRole("button", { name: /^อนุมัติแล้ว / }).click();
-  await page.getByText("+6 Coins", { exact: true }).waitFor();
+  await page.getByText("+4 Coins", { exact: true }).waitFor();
   await page.getByText("ครูปรับข้อมูลให้ตรงกับรูป", { exact: true }).waitFor();
   await expect(page.locator(".correction-comparison")).toContainText("3 ขวด");
   await expect(page.locator(".correction-comparison")).toContainText("2 ขวด");

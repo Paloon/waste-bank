@@ -19,11 +19,12 @@ export async function actionScope(store, actor, body) {
   if (action === "submit") scope.submissions = { students: [actor.id] };
   if (["cancelSubmission", "review"].includes(action))
     scope.submissions = { ids: [p.id] };
-  if (["handover", "cancelReward"].includes(action))
+  if (["handover", "cancelReward", "cancelConduct"].includes(action))
     scope.redemptions = { ids: [p.id] };
   if (["redeem", "reward", "deleteReward"].includes(action))
     scope.rewards = { ids: p.id ? [p.id] : [] };
-  if (action === "redeem") scope.ledger = { students: [actor.id] };
+  if (["redeem", "requestConduct", "cancelConduct"].includes(action))
+    scope.ledger = { students: [actor.id] };
   if (action === "adjust") {
     scope.students = { ids: [p.id] };
     scope.ledger = { students: [p.id] };
@@ -60,10 +61,9 @@ export async function performAction(
   // The confirmed redeem price is a guard, not part of the request's identity: a retry
   // after a price change must replay the earlier receipt rather than look like new data.
   const { pin, ...rest } = p;
-  const safePayload =
-    body.action === "redeem"
-      ? Object.fromEntries(Object.entries(rest).filter(([k]) => k !== "price"))
-      : rest;
+  const safePayload = ["redeem", "requestConduct"].includes(body.action)
+    ? Object.fromEntries(Object.entries(rest).filter(([k]) => k !== "price"))
+    : rest;
   body.fingerprint = fingerprint({ action: body.action, payload: safePayload });
   const scope = await actionScope(store, actor, body),
     snapshot = await store.read(scope);

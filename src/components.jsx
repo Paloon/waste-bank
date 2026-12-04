@@ -26,10 +26,16 @@ const icons = {
   pen: PenTool,
   badge: Award,
 };
-export function Badge({ status }) {
+const conductLabels = {
+  "Pending Pickup": "รอ Admin อนุมัติ",
+  Completed: "อนุมัติแล้ว",
+};
+export function Badge({ status, kind }) {
   return (
     <span className={"badge " + status.toLowerCase().replaceAll(" ", "-")}>
-      {statusLabels[status] || status}
+      {(kind === "conduct" && conductLabels[status]) ||
+        statusLabels[status] ||
+        status}
     </span>
   );
 }

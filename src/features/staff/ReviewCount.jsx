@@ -6,10 +6,7 @@ import { estimateCoins, maxRecyclingCount } from "../../../shared/recycling.js";
 export default function ReviewCount({ item, rates }) {
   const [category, setCategory] = useState(item.category);
   const [count, setCount] = useState(String(item.count || ""));
-  const rate =
-    category === item.submittedCategory && item.coinRate
-      ? item.coinRate
-      : rates[category].coins;
+  const rate = rates[category].coins;
   const amount = estimateCoins(category, count, {
     [category]: { coins: rate },
   });

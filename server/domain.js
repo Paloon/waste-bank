@@ -441,6 +441,60 @@ export function act(s, actor, body) {
       pickupInstructions: item.pickupInstructions,
     };
     log(id, null, "Pending Pickup");
+  } else if (action === "requestConduct") {
+    requireStudent();
+    const points = integer(p.points, 1, policy.conductMaxPoints);
+    const cost = points * policy.conductCoinsPerPoint;
+    fail(
+      p.price === undefined || p.price === cost,
+      "ราคาไม่ตรงกับที่แสดง กรุณาตรวจและกดยืนยันอีกครั้ง",
+      409,
+      "PRICE_CHANGED",
+    );
+    const id = randomUUID();
+    tx(
+      actor.id,
+      -cost,
+      "redemption",
+      `แลกคะแนนความประพฤติ ${points} คะแนน`,
+      id,
+    );
+    const item = {
+      id,
+      kind: "conduct",
+      student: actor.id,
+      name: `คะแนนความประพฤติ ${points} คะแนน`,
+      points,
+      cost,
+      // Same status as a pickup so existing lists, counts and queries keep working;
+      // the UI shows it as "waiting for Admin approval".
+      status: "Pending Pickup",
+      code: "CND-" + randomBytes(6).toString("hex").toUpperCase(),
+      at: now(),
+    };
+    s.redemptions.push(item);
+    result = { ok: true, code: item.code, points, cost };
+    log(id, null, "Pending Pickup", item.name);
+  } else if (action === "cancelConduct") {
+    requireStudent();
+    const item = s.redemptions.find(
+      (x) => x.id === p.id && x.student === actor.id && x.kind === "conduct",
+    );
+    fail(
+      item?.status === "Pending Pickup",
+      "ยกเลิกได้เฉพาะรายการที่รอ Admin อนุมัติ",
+    );
+    tx(
+      actor.id,
+      item.cost,
+      "refund",
+      "คืน Coins: นักเรียนยกเลิกคำขอคะแนนความประพฤติ",
+      item.id,
+    );
+    item.status = "Cancelled";
+    item.reason = "นักเรียนยกเลิก";
+    item.cancelledAt = now();
+    log(item.id, "Pending Pickup", "Cancelled", item.reason);
   } else if (action === "profile") {
     if (!isStaff) requireStudent();
     const item = s.students.find((x) => x.id === (isStaff ? p.id : actor.id));
@@ -503,10 +557,8 @@ export function act(s, actor, body) {
         "เลือกประเภทขยะ",
       );
       const count = integer(p.count, 1, maxRecyclingCount);
-      const rate =
-        category === item.submittedCategory && item.coinRate
-          ? item.coinRate
-          : recyclingRates[category].coins;
+      // Always the current rate: a pending submission is paid at today's rate.
+      const rate = recyclingRates[category].coins;
       const amount = count * rate;
       const before = {
         category: item.category,
@@ -548,7 +600,26 @@ export function act(s, actor, body) {
     requireStaff();
     const item = s.redemptions.find((x) => x.id === p.id);
     fail(item?.status === "Pending Pickup", "รายการนี้ดำเนินการแล้ว");
-    if (action === "handover") {
+    // Conduct-score certificates are decided by an Admin only.
+    if (item.kind === "conduct") requireAdmin();
+    if (action === "handover" && item.kind === "conduct") {
+      fail(p.verified === true, "กรุณาตรวจสอบตัวตนนักเรียน");
+      item.status = "Completed";
+      item.completedAt = now();
+      item.approvedBy = staff.name;
+    } else if (action === "cancelReward" && item.kind === "conduct") {
+      fail(clean(p.reason).length >= 3, "กรุณาระบุเหตุผล");
+      tx(
+        item.student,
+        item.cost,
+        "refund",
+        "คืน Coins: " + clean(p.reason),
+        item.id,
+      );
+      item.status = "Cancelled";
+      item.reason = clean(p.reason);
+      item.cancelledAt = now();
+    } else if (action === "handover") {
       fail(p.verified === true, "กรุณาตรวจสอบตัวตนนักเรียน");
       item.status = "Completed";
       item.completedAt = now();
