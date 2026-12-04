@@ -28,6 +28,12 @@ const schemas = {
     id,
     price: z.number().int().min(0).max(1000000).optional(),
   }),
+  requestConduct: z.object({
+    points: z.number().int().min(1).max(policy.conductMaxPoints),
+    // Confirmed on screen; the server refuses a different price.
+    price: z.number().int().min(0).max(1000000).optional(),
+  }),
+  cancelConduct: z.object({ id }),
   deleteReward: z.object({
     id,
     version: z.number().int().nonnegative(),

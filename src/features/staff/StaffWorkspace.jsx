@@ -1,6 +1,7 @@
 import React from "react";
 import {
   ClipboardCheck,
+  Award,
   Gift,
   Users,
   Package,
@@ -401,11 +402,16 @@ export default function StaffWorkspace({ view, actions }) {
               )
               .map((r) => (
                 <div className="panel pickup-row" key={r.id}>
-                  <Gift size={32} />
+                  {r.kind === "conduct" ? (
+                    <Award size={32} />
+                  ) : (
+                    <Gift size={32} />
+                  )}
                   <div className="grow">
                     <h3>
                       {r.name} · {r.cost} Coins
                     </h3>
+                    {r.kind === "conduct" && <small>รอ Admin อนุมัติ</small>}
                     <b>{studentName(r.student)?.name}</b>
                     <p>
                       {r.student} · ม.{studentName(r.student)?.grade}/
@@ -414,18 +420,28 @@ export default function StaffWorkspace({ view, actions }) {
                     <code>{r.code}</code>
                     <small>{date(r.at)}</small>
                   </div>
-                  <button
-                    className="btn primary"
-                    onClick={() => openModal({ type: "handover", item: r })}
-                  >
-                    ยืนยันส่งมอบ
-                  </button>
-                  <button
-                    className="text-button danger"
-                    onClick={() => openModal({ type: "cancelReward", item: r })}
-                  >
-                    ยกเลิกและคืน Coins
-                  </button>
+                  {r.kind === "conduct" && !staffAdmin ? (
+                    <small>เฉพาะ Admin เป็นผู้อนุมัติ</small>
+                  ) : (
+                    <>
+                      <button
+                        className="btn primary"
+                        onClick={() => openModal({ type: "handover", item: r })}
+                      >
+                        {r.kind === "conduct" ? "อนุมัติ" : "ยืนยันส่งมอบ"}
+                      </button>
+                      <button
+                        className="text-button danger"
+                        onClick={() =>
+                          openModal({ type: "cancelReward", item: r })
+                        }
+                      >
+                        {r.kind === "conduct"
+                          ? "ปฏิเสธและคืน Coins"
+                          : "ยกเลิกและคืน Coins"}
+                      </button>
+                    </>
+                  )}
                 </div>
               ))}
             {noRows(

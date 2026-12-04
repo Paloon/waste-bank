@@ -1,9 +1,9 @@
 // Initial school incentive rates, not resale prices. One submission per category.
 export const recyclingRates = Object.freeze({
-  ขวดพลาสติก: { coins: 3, unit: "ขวด", rule: "ขวดเปล่าที่ล้างแล้ว" },
+  ขวดพลาสติก: { coins: 2, unit: "ขวด", rule: "ขวดเปล่าที่ล้างแล้ว" },
   แก้วพลาสติก: { coins: 2, unit: "ใบ", rule: "แก้วเปล่าที่ล้างแล้ว" },
   กระป๋องอะลูมิเนียม: {
-    coins: 5,
+    coins: 2,
     unit: "กระป๋อง",
     rule: "กระป๋องเปล่าที่ล้างแล้ว",
   },
@@ -28,7 +28,7 @@ export const recyclingRates = Object.freeze({
     unit: "ชิ้น",
     rule: "กล่องหรือแผ่นเต็ม ไม่รวมเศษที่ฉีกแบ่ง",
   },
-  แก้ว: { coins: 3, unit: "ชิ้น", rule: "ขวดหรือภาชนะแก้วสมบูรณ์ ไม่แตก" },
+  แก้ว: { coins: 2, unit: "ชิ้น", rule: "ขวดหรือภาชนะแก้วสมบูรณ์ ไม่แตก" },
   ขยะอิเล็กทรอนิกส์: {
     legacy: true,
     coins: 5,

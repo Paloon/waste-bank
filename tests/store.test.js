@@ -34,7 +34,7 @@ test("approval creates exactly one ledger entry; stale decisions are rejected", 
   });
   act(s, staff, r);
   act(s, staff, r);
-  assert.equal(balance(s, "65001"), before + 30);
+  assert.equal(balance(s, "65001"), before + 20);
   assert.equal(s.ledger.filter((x) => x.related === item.id).length, 1);
   assert.throws(() => act(s, staff, request("review", r.payload)));
 });
@@ -312,7 +312,7 @@ test("piece count approval corrects 3 bottles to 2, calculates server Coins and 
     }),
   );
   const item = s.submissions.find((x) => x.id === result.id);
-  assert.equal(item.estimatedCoins, 9);
+  assert.equal(item.estimatedCoins, 6);
   assert.equal(balance(s, student.id), before);
   const decision = request("review", {
     id: item.id,
@@ -325,9 +325,9 @@ test("piece count approval corrects 3 bottles to 2, calculates server Coins and 
   act(s, staff, decision);
   assert.equal(item.count, 2);
   assert.equal(item.submittedCount, 3);
-  assert.equal(item.coins, 6);
+  assert.equal(item.coins, 4);
   assert.equal(item.weight, undefined);
-  assert.equal(balance(s, student.id), before + 6);
+  assert.equal(balance(s, student.id), before + 4);
   assert.equal(s.ledger.filter((x) => x.related === item.id).length, 1);
   assert.equal(item.reviewCorrection.before.count, 3);
 });
@@ -435,4 +435,87 @@ test("snack wrappers and bags have fixed Coins; cardboard and unsupported catego
     request("review", { id: "legacy-cardboard", status: "Approved", count: 2 }),
   );
   assert.equal(s.submissions.find((x) => x.id === "legacy-cardboard").coins, 6);
+});
+
+test("bottle, can and glass pay 2 Coins and a pending submission is paid at today's rate", () => {
+  const { s } = seed();
+  const before = balance(s, student.id);
+  const r = act(
+    s,
+    student,
+    request("submit", {
+      category: "ขวดพลาสติก",
+      count: 5,
+      image: "data:image/png;base64,YWJj",
+    }),
+  );
+  const item = s.submissions.find((x) => x.id === r.id);
+  item.coinRate = 3; // submitted back when the rate was 3
+  act(
+    s,
+    staff,
+    request("review", { id: item.id, status: "Approved", count: 5 }),
+  );
+  assert.equal(item.coins, 10);
+  assert.equal(balance(s, student.id), before + 10);
+});
+test("conduct points: charged at once, capped at 5, student cancel refunds", () => {
+  const { s } = seed();
+  const before = balance(s, student.id);
+  assert.throws(() =>
+    act(s, student, request("requestConduct", { points: 6 })),
+  );
+  assert.throws(() =>
+    act(s, student, request("requestConduct", { points: 0 })),
+  );
+  assert.throws(() =>
+    act(s, student, request("requestConduct", { points: 2, price: 20 })),
+  );
+  const { code } = act(
+    s,
+    student,
+    request("requestConduct", { points: 2, price: 40 }),
+  );
+  const item = s.redemptions.at(-1);
+  assert.equal(code, item.code);
+  assert.equal(item.kind, "conduct");
+  assert.equal(item.cost, 40);
+  assert.equal(balance(s, student.id), before - 40);
+  assert.equal(item.status, "Pending Pickup");
+  act(s, student, request("cancelConduct", { id: item.id }));
+  assert.equal(item.status, "Cancelled");
+  assert.equal(balance(s, student.id), before);
+  assert.throws(() =>
+    act(s, student, request("cancelConduct", { id: item.id })),
+  );
+});
+test("conduct points: only an Admin approves or rejects; reject refunds", () => {
+  const { s } = seed();
+  s.staff.push({
+    id: "teacher.somchai",
+    name: "ครูสมชาย",
+    role: "staff",
+    pin: "x",
+  });
+  const before = balance(s, student.id);
+  act(s, student, request("requestConduct", { points: 1 }));
+  act(s, student, request("requestConduct", { points: 3 }));
+  const [a, b] = s.redemptions.slice(-2);
+  const teacher = { role: "staff", id: "teacher.somchai" };
+  assert.throws(() =>
+    act(s, teacher, request("handover", { id: a.id, verified: true })),
+  );
+  assert.throws(() =>
+    act(s, staff, request("handover", { id: a.id, verified: false })),
+  );
+  act(s, staff, request("handover", { id: a.id, verified: true }));
+  assert.equal(a.status, "Completed");
+  assert.equal(a.approvedBy, "ครูมะลิ");
+  assert.throws(() =>
+    act(s, staff, request("cancelReward", { id: b.id, reason: "x" })),
+  );
+  act(s, staff, request("cancelReward", { id: b.id, reason: "ไม่เข้าเกณฑ์" }));
+  assert.equal(b.status, "Cancelled");
+  assert.equal(balance(s, student.id), before - 20);
+  assert.equal(s.ledger.filter((x) => x.related === b.id).length, 2);
 });

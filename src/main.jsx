@@ -27,6 +27,8 @@ import {
   LogOut,
   Users,
   AlertCircle,
+  Award,
+  Printer,
 } from "lucide-react";
 import "./style.css";
 
@@ -44,6 +46,7 @@ import { useAdminData } from "./hooks/useAdminData.js";
 import { useLeaderboard } from "./hooks/useLeaderboard.js";
 import { recyclingRates } from "../shared/recycling.js";
 import { policy } from "../shared/policy.js";
+import ConductCertificate from "./features/conduct/ConductCertificate.jsx";
 import { isKiosk } from "./kiosk.js";
 
 const fmt = (n) => Number(n || 0).toLocaleString("th-TH");
@@ -283,8 +286,14 @@ function App() {
     const signature =
       action === "redeem"
         ? JSON.stringify({ action, id: payload.id, student: student?.id })
-        : JSON.stringify({ action, payload });
-    const remembers = action === "redeem";
+        : action === "requestConduct"
+          ? JSON.stringify({
+              action,
+              points: payload.points,
+              student: student?.id,
+            })
+          : JSON.stringify({ action, payload });
+    const remembers = action === "redeem" || action === "requestConduct";
     if (operationKey.current?.signature !== signature)
       operationKey.current = {
         signature,
@@ -826,6 +835,24 @@ function App() {
                   </span>
                   <small>แลกแล้วรับของกับเจ้าหน้าที่ที่จุดรับรางวัล</small>
                 </div>
+                <div className="conduct-card">
+                  <div>
+                    <b>
+                      <Award size={20} /> แลกคะแนนความประพฤติ
+                    </b>
+                    <small>
+                      {policy.conductCoinsPerPoint} Coins = 1 คะแนน ·
+                      แลกได้ครั้งละไม่เกิน {policy.conductMaxPoints} คะแนน ·
+                      ต้องให้ Admin อนุมัติ แล้วพิมพ์ใบรับรองไปยื่นกับครู
+                    </small>
+                  </div>
+                  <button
+                    className="btn primary"
+                    onClick={() => identify("conduct")}
+                  >
+                    แลกคะแนน <ArrowUpRight size={18} />
+                  </button>
+                </div>
                 <div className="rewards-grid">
                   {data.rewards.map((reward) => (
                     <article className="reward-card" key={reward.id}>
@@ -1014,18 +1041,68 @@ function App() {
                       {student.redemptions.map((r) => (
                         <div className="history-row" key={r.id}>
                           <span className="transaction-icon">
-                            <Gift />
+                            {r.kind === "conduct" ? <Award /> : <Gift />}
                           </span>
                           <div className="grow">
                             <b>{r.name}</b>
                             <small>{date(r.at)}</small>
                             <code>{r.code}</code>
-                            <small className="pickup-instructions">
-                              {r.pickupInstructions ||
-                                "กรุณาติดต่อเจ้าหน้าที่ที่จุดรับรางวัล"}
-                            </small>
+                            {r.kind === "conduct" ? (
+                              <>
+                                {r.status === "Pending Pickup" && (
+                                  <>
+                                    <small className="pickup-instructions">
+                                      Coins ถูกหักแล้ว รอ Admin อนุมัติ
+                                    </small>
+                                    <button
+                                      className="text-button danger"
+                                      disabled={busy}
+                                      onClick={() =>
+                                        run(async () => {
+                                          await action("cancelConduct", {
+                                            id: r.id,
+                                          });
+                                          setStudent(
+                                            await api(studentHistoryQuery()),
+                                          );
+                                          setNotice(
+                                            "ยกเลิกแล้ว คืน Coins เรียบร้อย",
+                                          );
+                                        })
+                                      }
+                                    >
+                                      ยกเลิกและคืน Coins
+                                    </button>
+                                  </>
+                                )}
+                                {r.status === "Completed" && (
+                                  <button
+                                    className="btn secondary"
+                                    onClick={() =>
+                                      setModal({
+                                        type: "certificate",
+                                        item: r,
+                                        p: student,
+                                      })
+                                    }
+                                  >
+                                    <Printer size={16} /> พิมพ์ใบรับรอง
+                                  </button>
+                                )}
+                                {r.status === "Cancelled" && r.reason && (
+                                  <small>
+                                    เหตุผล: {r.reason} (คืน Coins แล้ว)
+                                  </small>
+                                )}
+                              </>
+                            ) : (
+                              <small className="pickup-instructions">
+                                {r.pickupInstructions ||
+                                  "กรุณาติดต่อเจ้าหน้าที่ที่จุดรับรางวัล"}
+                              </small>
+                            )}
                           </div>
-                          <Badge status={r.status} />
+                          <Badge status={r.status} kind={r.kind} />
                           <strong>{r.cost} Coins</strong>
                         </div>
                       ))}
@@ -1229,7 +1306,14 @@ function App() {
           {notice}
         </div>
       )}
-      {modal && (
+      {modal?.type === "certificate" && (
+        <ConductCertificate
+          item={modal.item}
+          student={modal.p}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal && modal.type !== "certificate" && (
         <div
           className="modal-backdrop"
           onClick={(e) => {
@@ -1297,6 +1381,8 @@ function App() {
                     const next = modal.next;
                     if (next === "redeem") {
                       setModal({ type: "redeem", reward: modal.reward });
+                    } else if (next === "conduct") {
+                      setModal({ type: "conduct", points: 1 });
                     } else {
                       setPage(next);
                       setModal(null);
@@ -1368,6 +1454,8 @@ function App() {
                     const next = modal.next;
                     if (next === "redeem") {
                       setModal({ type: "redeem", reward: modal.reward });
+                    } else if (next === "conduct") {
+                      setModal({ type: "conduct", points: 1 });
                     } else {
                       setPage(next);
                       setModal(null);
@@ -1498,6 +1586,79 @@ function App() {
                   <ActionButton busy={busy}>
                     เข้าสู่ระบบ <ArrowRight size={18} />
                   </ActionButton>
+                </form>
+              </>
+            )}
+            {modal.type === "conduct" && (
+              <>
+                <span className="modal-symbol">
+                  <Award />
+                </span>
+                <h2 id="modal-title">แลกคะแนนความประพฤติ</h2>
+                <p>
+                  {student?.name} · ยอดคงเหลือ {fmt(student?.balance)} Coins
+                </p>
+                <div className="conduct-stepper">
+                  <button
+                    className="btn secondary"
+                    aria-label="ลดคะแนน"
+                    disabled={modal.points <= 1}
+                    onClick={() =>
+                      setModal({ ...modal, points: modal.points - 1 })
+                    }
+                  >
+                    −
+                  </button>
+                  <strong>{modal.points}</strong>
+                  <button
+                    className="btn secondary"
+                    aria-label="เพิ่มคะแนน"
+                    disabled={modal.points >= policy.conductMaxPoints}
+                    onClick={() =>
+                      setModal({ ...modal, points: modal.points + 1 })
+                    }
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="redemption-summary">
+                  <b>{modal.points} คะแนน</b>
+                  <strong>
+                    {modal.points * policy.conductCoinsPerPoint} Coins
+                  </strong>
+                </div>
+                <p className="pickup-instructions">
+                  หัก Coins ทันที ถ้า Admin ไม่อนุมัติหรือยกเลิกจะคืนให้ครบ
+                  เมื่ออนุมัติแล้วพิมพ์ใบรับรองได้ที่ ประวัติรางวัล
+                </p>
+                <form
+                  onSubmit={submitModal(async () => {
+                    const cost = modal.points * policy.conductCoinsPerPoint;
+                    const result = await action("requestConduct", {
+                      points: modal.points,
+                      price: cost,
+                    });
+                    done(
+                      "ส่งคำขอแล้ว!",
+                      `หัก ${cost} Coins แล้ว สถานะ: รอ Admin อนุมัติ เมื่ออนุมัติแล้วพิมพ์ใบรับรองได้ที่หน้า Coins ของฉัน`,
+                      result.code,
+                    );
+                  })}
+                >
+                  <ActionButton
+                    busy={busy}
+                    disabled={
+                      busy ||
+                      student?.balance <
+                        modal.points * policy.conductCoinsPerPoint
+                    }
+                  >
+                    ยืนยันแลก {modal.points * policy.conductCoinsPerPoint} Coins
+                  </ActionButton>
+                  {student?.balance <
+                    modal.points * policy.conductCoinsPerPoint && (
+                    <p className="danger">Coins ไม่เพียงพอ</p>
+                  )}
                 </form>
               </>
             )}
@@ -1687,9 +1848,13 @@ function App() {
             {["handover", "cancelReward"].includes(modal.type) && (
               <>
                 <h2 id="modal-title">
-                  {modal.type === "handover"
-                    ? "ยืนยันส่งมอบรางวัล"
-                    : "ยกเลิกและคืน Coins"}
+                  {modal.item.kind === "conduct"
+                    ? modal.type === "handover"
+                      ? "อนุมัติคะแนนความประพฤติ"
+                      : "ปฏิเสธและคืน Coins"
+                    : modal.type === "handover"
+                      ? "ยืนยันส่งมอบรางวัล"
+                      : "ยกเลิกและคืน Coins"}
                 </h2>
                 <p>
                   {modal.item.name} · {studentName(modal.item.student)?.name}
@@ -1710,13 +1875,16 @@ function App() {
                   {modal.type === "handover" ? (
                     <label className="checkbox">
                       <input name="verified" type="checkbox" required />{" "}
-                      ตรวจสอบบัตรนักเรียนและส่งมอบของแล้ว
+                      {modal.item.kind === "conduct"
+                        ? "ตรวจสอบตัวตนนักเรียนและคำขอแล้ว อนุมัติให้ออกใบรับรอง"
+                        : "ตรวจสอบบัตรนักเรียนและส่งมอบของแล้ว"}
                     </label>
                   ) : (
                     <>
                       <p>
-                        คืน {modal.item.cost} Coins และคืนสินค้า 1
-                        ชิ้นเข้าสู่สต็อก
+                        {modal.item.kind === "conduct"
+                          ? `คืน ${modal.item.cost} Coins ให้นักเรียน`
+                          : `คืน ${modal.item.cost} Coins และคืนสินค้า 1 ชิ้นเข้าสู่สต็อก`}
                       </p>
                       <Field label="เหตุผล">
                         <textarea name="reason" required minLength={3} />
@@ -1974,11 +2142,26 @@ function App() {
                       <small>{r.code}</small>
                       {r.completedAt && (
                         <small>
-                          ส่งมอบ {date(r.completedAt)} · {r.staff}
+                          {r.kind === "conduct" ? "อนุมัติ" : "ส่งมอบ"}{" "}
+                          {date(r.completedAt)} · {r.staff}
                         </small>
                       )}
+                      {r.kind === "conduct" && r.status === "Completed" && (
+                        <button
+                          className="text-button"
+                          onClick={() =>
+                            setModal({
+                              type: "certificate",
+                              item: r,
+                              p: modal.p,
+                            })
+                          }
+                        >
+                          <Printer size={14} /> พิมพ์ใบรับรอง
+                        </button>
+                      )}
                     </span>
-                    <Badge status={r.status} />
+                    <Badge status={r.status} kind={r.kind} />
                   </div>
                 ))}
                 {modal.p.hasMore && (
